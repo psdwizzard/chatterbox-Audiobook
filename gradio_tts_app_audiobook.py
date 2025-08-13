@@ -2175,10 +2175,10 @@ def get_existing_projects(output_dir: str = "audiobook_projects") -> list:
                 
                 # Check if it matches the chunk pattern: projectname_XXX.wav or projectname_XXX_character.wav
                 import re
-                # Pattern for single voice: projectname_001.wav
-                pattern1 = rf'^{re.escape(project_name)}_(\d{{3}})\.wav$'
-                # Pattern for multi-voice: projectname_001_character.wav  
-                pattern2 = rf'^{re.escape(project_name)}_(\d{{3}})_.+\.wav$'
+                # Pattern for single voice: projectname_001.wav (support any number of digits)
+                pattern1 = rf'^{re.escape(project_name)}_(\d+)\.wav$'
+                # Pattern for multi-voice: projectname_001_character.wav (support any number of digits)
+                pattern2 = rf'^{re.escape(project_name)}_(\d+)_.*\.wav$'
                 
                 if re.match(pattern1, wav_file) or re.match(pattern2, wav_file):
                     chunk_files.append(wav_file)
@@ -2714,10 +2714,10 @@ def get_project_chunks(project_name: str) -> list:
     def extract_chunk_num_from_filename(filename: str) -> int:
         import re
         # First try to match the pattern: projectname_XXX_character.wav (multi-voice)
-        match = re.search(rf'{re.escape(project_name)}_(\d{{3}})_.*\.wav$', filename)
+        match = re.search(rf'{re.escape(project_name)}_(\d+)_.*\.wav$', filename)
         if not match:
             # Then try: projectname_XXX.wav (single voice)
-            match = re.search(rf'{re.escape(project_name)}_(\d{{3}})\.wav$', filename)
+            match = re.search(rf'{re.escape(project_name)}_(\d+)\.wav$', filename)
         if not match:
             # Fallback: any _XXX pattern
             match = re.search(r'_(\d+)', filename)

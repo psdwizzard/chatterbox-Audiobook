@@ -2156,7 +2156,7 @@ def get_project_chunks(project_name: str) -> list:
     # Get only the actual chunk files (not complete, backup, or temp files)
     all_wav_files = [f for f in os.listdir(project_path) if f.endswith('.wav')]
     
-    # Filter to only get numbered chunk files in format: projectname_001.wav, projectname_002.wav etc.
+    # Filter to only get numbered chunk files in format: projectname_001.wav, projectname_1000.wav etc.
     chunk_files = []
     for wav_file in all_wav_files:
         # Skip complete files, backup files, and temp files
@@ -2164,10 +2164,9 @@ def get_project_chunks(project_name: str) -> list:
             '_backup_' in wav_file or 
             'temp_regenerated_' in wav_file):
             continue
-        
-        # Check if it matches the pattern: projectname_XXX.wav
+        # Check if it matches the pattern: projectname_XXX.wav (any number of digits)
         import re
-        pattern = rf'^{re.escape(project_name)}_(\d{{3}})\.wav$'
+        pattern = rf'^{re.escape(project_name)}_(\d+)\.wav$'
         if re.match(pattern, wav_file):
             chunk_files.append(wav_file)
     
