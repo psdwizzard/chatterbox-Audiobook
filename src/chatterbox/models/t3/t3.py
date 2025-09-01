@@ -251,6 +251,7 @@ class T3(nn.Module):
         # In order to use the standard HF generate method, we need to extend some methods to inject our custom logic
         # Note the llama-specific logic. Other tfmr types can be added later.
 
+        self.compiled = False
 
         # TODO? synchronize the expensive compile function
         # with self.compile_lock:
@@ -335,8 +336,7 @@ class T3(nn.Module):
         past = output.past_key_values
 
         # ---- Generation Loop using kv_cache ----
-        iterator = tqdm(range(max_new_tokens), desc="Sampling") if os.getenv("CHATTERBOX_SHOW_PROGRESS", "0") == "1" else range(max_new_tokens)
-        for i in iterator:
+        for i in tqdm(range(max_new_tokens), desc="Sampling", dynamic_ncols=True):
             logits = output.logits[:, -1, :]
 
             # CFG
