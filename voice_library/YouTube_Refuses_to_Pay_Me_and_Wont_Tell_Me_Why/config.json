@@ -1,0 +1,17 @@
+{
+  "display_name": "YouTube Refuses to Pay Me and Won't Tell Me Why",
+  "description": "YouTube Refuses to Pay Me and Won't Tell Me Why",
+  "audio_file": "reference.MP3",
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "temperature": 0.8,
+  "created_date": "1754566512.2843087",
+  "normalization_enabled": false,
+  "target_level_db": -18,
+  "normalization_applied": false,
+  "original_level_info": null,
+  "min_p": 0.05,
+  "top_p": 1,
+  "repetition_penalty": 1.2,
+  "version": "2.1"
+}

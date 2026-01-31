@@ -1,0 +1,17 @@
+{
+  "display_name": "Sayed Ismat Toha",
+  "description": "Sayed Ismat Toha is known as an Islamic lecturer whose voice has been recognized by many for over five decades despite being visually impaired for that long. He appears in videos and media where his distinctive voice and religious teachings, including azan (Islamic call to prayer), are featured prominently",
+  "audio_file": "reference.MP3",
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "temperature": 0.8,
+  "created_date": "1753616270.791722",
+  "normalization_enabled": false,
+  "target_level_db": -18,
+  "normalization_applied": false,
+  "original_level_info": null,
+  "min_p": 0.05,
+  "top_p": 1,
+  "repetition_penalty": 1.2,
+  "version": "2.1"
+}

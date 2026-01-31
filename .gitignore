@@ -127,6 +127,11 @@ audiobook_config.json
 archive/
 development/
 
+# Ignore large model files and executables
+models/
+*.exe
+use this for vc to vc/
+
 # OS generated files
 .DS_Store
 .DS_Store?

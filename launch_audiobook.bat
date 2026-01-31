@@ -1,5 +1,8 @@
 @echo off
 setlocal
+rem Define repo directory without trailing backslash
+set "REPO_DIR=%~dp0"
+set "REPO_DIR=%REPO_DIR:~0,-1%"
 
 rem Performance and Debugging Section
 rem =================================
@@ -28,18 +31,32 @@ if not exist "gradio_tts_app_audiobook.py" (
 echo Activating virtual environment...
 call venv\Scripts\activate.bat
 
+echo CPU-only mode enforced
+set CUDA_VISIBLE_DEVICES=
+
+echo Cleaning old audio temp files...
+del /Q "%TEMP%\*.wav" 2>nul
+del /Q "audiobook_projects\*.wav" 2>nul
+if exist "%TEMP%\gradio" (
+    echo Deleting Gradio temporary cache...
+    rmdir /S /Q "%TEMP%\gradio"
+)
+
+
 echo.
 echo Starting Chatterbox TTS Audiobook Edition...
-echo Features: Voice Library, Character Management, Audiobook Tools
+echo Features: Voice Library, Character Management, Audiobook Tools, VC-to-VC
 echo Audio Cleaning Available in "Clean Samples" Tab
+echo VC-to-VC Available in "VC to VC" Tab
 echo This may take a moment to load the models...
 echo.
 echo Current directory: %CD%
-echo Python environment: %VIRTUAL_ENV%
+echo Python environment: %CD%\venv
 echo Voice library will be created at: %CD%\voice_library
 echo.
 
-python gradio_tts_app_audiobook.py
+python launchers\launch_local_app.py
+pause
 
 echo.
 echo Chatterbox TTS Audiobook Edition has stopped.
@@ -49,4 +66,4 @@ echo.
 echo Thanks for using Chatterbox TTS Audiobook Edition! 🎧✨
 echo Your voice profiles are saved in the voice_library folder.
 echo Audio cleaning features are in the "Clean Samples" tab!
-pause 
+pause

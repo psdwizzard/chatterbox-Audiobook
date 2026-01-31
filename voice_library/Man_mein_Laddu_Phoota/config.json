@@ -1,0 +1,17 @@
+{
+  "display_name": "Man mein Laddu Phoota ",
+  "description": "Man mein Laddu Phoota ",
+  "audio_file": "reference.mp3",
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "temperature": 0.8,
+  "created_date": "1754108714.4719987",
+  "normalization_enabled": false,
+  "target_level_db": -18,
+  "normalization_applied": false,
+  "original_level_info": null,
+  "min_p": 0.05,
+  "top_p": 1,
+  "repetition_penalty": 1.2,
+  "version": "2.1"
+}

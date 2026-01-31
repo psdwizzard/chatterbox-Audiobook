@@ -27,7 +27,7 @@ try:
         ).launch(
             share=False,
             server_name="127.0.0.1", 
-            server_port=None,  # Let Gradio find an available port
+            server_port=7860, 
             inbrowser=False  # Don't auto-open browser
         )
 

@@ -3,10 +3,28 @@ from pathlib import Path
 
 import librosa
 import torch
-import perth
 import torch.nn.functional as F
 from huggingface_hub import hf_hub_download
 from safetensors.torch import load_file
+# Override load_file to fallback to load() on OSError (avoid memory-map errors)
+import safetensors.torch as _safetensors_torch
+from safetensors.torch import load as _safetensors_load
+_orig_load_file = load_file
+def load_file(path, device="cpu"):
+    try:
+        return _orig_load_file(path, device=device)
+    except OSError as e:
+        print(f"⚠️ safetensors.load_file OSError: {e}. Falling back to load()")
+        with open(path, 'rb') as f:
+            data = f.read()
+        state_dict = _safetensors_load(data)
+        if device != "cpu":
+            state_dict = {k: v.to(device) for k, v in state_dict.items()}
+        return state_dict
+
+import warnings
+warnings.filterwarnings("ignore", message=".*past_key_values.*")
+warnings.filterwarnings("ignore", category=FutureWarning)
 
 from .models.t3 import T3
 from .models.s3tokenizer import S3_SR, drop_invalid_tokens
@@ -123,7 +141,6 @@ class ChatterboxTTS:
         self.tokenizer = tokenizer
         self.device = device
         self.conds = conds
-        self.watermarker = perth.PerthImplicitWatermarker()
 
     @classmethod
     def from_local(cls, ckpt_dir, device) -> 'ChatterboxTTS':
@@ -177,19 +194,21 @@ class ChatterboxTTS:
         # Try to use cached files first to avoid unnecessary downloads
         try:
             for fpath in ["ve.safetensors", "t3_cfg.safetensors", "s3gen.safetensors", "tokenizer.json", "conds.pt"]:
-                local_path = hf_hub_download(repo_id=REPO_ID, filename=fpath, local_files_only=True)
+                local_path = hf_hub_download(repo_id=REPO_ID, filename=fpath, local_files_only=True, cache_dir="models")
             print("✅ Using cached ChatterboxTTS model files")
         except Exception as e:
             print(f"⚠️ Cached files not found, downloading from HuggingFace: {e}")
             # Fallback to downloading if cache is not available
             for fpath in ["ve.safetensors", "t3_cfg.safetensors", "s3gen.safetensors", "tokenizer.json", "conds.pt"]:
-                local_path = hf_hub_download(repo_id=REPO_ID, filename=fpath)
+                local_path = hf_hub_download(repo_id=REPO_ID, filename=fpath, cache_dir="models")
 
         return cls.from_local(Path(local_path).parent, device)
 
     def prepare_conditionals(self, wav_fpath, exaggeration=0.5):
         ## Load reference wav
-        s3gen_ref_wav, _sr = librosa.load(wav_fpath, sr=S3GEN_SR)
+        # Load only first DEC_COND_LEN samples to reduce memory footprint on large audio
+        duration = self.DEC_COND_LEN / S3GEN_SR
+        s3gen_ref_wav, _sr = librosa.load(wav_fpath, sr=S3GEN_SR, duration=duration)
 
         ref_16k_wav = librosa.resample(s3gen_ref_wav, orig_sr=S3GEN_SR, target_sr=S3_SR)
 
@@ -271,5 +290,4 @@ class ChatterboxTTS:
                 ref_dict=conds.gen,
             )
             wav = wav.squeeze(0).detach().cpu().numpy()
-            watermarked_wav = self.watermarker.apply_watermark(wav, sample_rate=self.sr)
-        return torch.from_numpy(watermarked_wav).unsqueeze(0)
+        return torch.from_numpy(wav).unsqueeze(0)

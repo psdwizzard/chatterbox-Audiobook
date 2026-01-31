@@ -1,5 +1,54 @@
 # 🎧 Chatterbox Audiobook Generator
 
+---
+---
+**📦 All model files (for TTS and VC) are stored in the `models/` directory inside your project root.**
+- The first time you run the app, required models will be downloaded automatically into:
+  ```
+  chatterbox-Audiobook/
+  └── models/
+      ├── ve.safetensors
+      ├── t3_cfg.safetensors
+      ├── s3gen.safetensors
+      ├── tokenizer.json
+      ├── conds.pt
+      └── ... (other model files)
+  ```
+- No files are stored in `.cache`, user folders, or system directories.
+- After initial download, all model loading and inference is performed from this local `models/` directory, so the application works fully offline.
+
+---
+## 🛠️ Installation & Offline Usage (CPU-Only, Local Models)
+
+1. **Create and activate a Python virtual environment:**
+   ```sh
+   python -m venv venv
+   venv\Scripts\activate
+   ```
+
+2. **Install dependencies (CPU-only, no CUDA required):**
+   ```sh
+   pip install -r requirements.txt
+   ```
+
+3. **Run the application:**
+   - Using the batch file (Recommended):
+     ```sh
+     launch_audiobook.bat
+     ```
+   - For specific local or network launch:
+     ```sh
+     launch_local.bat
+     launch_network.bat
+     ```
+
+4. **Model files will be downloaded (if missing) into the `models/` directory.**
+   - All models and files are stored locally.
+   - No use of `.cache`, system folders, or user directories.
+
+5. **After initial model download, the application works fully offline.**
+
+---
 **This is a work in progress. You can consider this a pre-launch repo at the moment, but if you find bugs, please put them in the issues area. Thank you.**
 **Transform your text into high-quality audiobooks with advanced TTS models, voice cloning, and professional volume normalization.**
 
@@ -15,17 +64,7 @@
 ./launch_audiobook.bat
 ```
 
-### 3. CUDA Issue Fix (If Needed)
-If you encounter CUDA assertion errors during generation, install the patched version:
-```bash
-# Activate your virtual environment first
-venv\Scripts\activate.bat
-
-# Install the CUDA-fixed version
-pip install --force-reinstall --no-cache-dir "chatterbox-tts @ git+https://github.com/fakerybakery/better-chatterbox@fix-cuda-issue"
-```
-
-The web interface will open automatically in your browser at `http://localhost:7860`
+The web interface will open automatically in your browser at `http://127.0.0.1:7860` (or the IP shown in the console).
 
 ---
 
@@ -302,16 +341,12 @@ Enhanced the core text-to-speech engine for better reliability:
 ## 🛠️ Technical Requirements
 
 - **Python 3.8+**
-- **CUDA GPU** (recommended for faster processing)
 - **8GB+ RAM** (16GB recommended for large projects)
 - **Modern web browser** for the interface
 
-### 🔧 **CUDA Support**
-- CUDA compatibility issues have been resolved with updated dependencies
-- GPU acceleration is now stable for extended generation sessions
-- Fallback to CPU processing available if CUDA issues occur
-- **If you encounter CUDA assertion errors**: Use the patched version from the installation instructions above
-- The fix addresses PyTorch indexing issues that could cause crashes during audio generation
+- **CPU-Only Performance**: This version is intentionally optimized for high-quality CPU generation.
+- **No CUDA Required**: All GPU-specific logic and requirements have been removed for maximum stability and compatibility.
+- **Portable & Offline**: All models are stored in the local `models/` directory.
 
 ---
 
