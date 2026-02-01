@@ -129,13 +129,31 @@ def load_voice_for_tts(voice_library_path: str, voice_name: str) -> Tuple[Option
     if not os.path.exists(profile_dir):
         return None, {}
     
-    # Look for audio file
+    # Look for audio file - be more flexible with naming and extensions
     audio_file = None
-    for ext in ['.wav', '.mp3', '.flac']:
-        potential_file = os.path.join(profile_dir, f"voice{ext}")
-        if os.path.exists(potential_file):
-            audio_file = potential_file
-            break
+    
+    # First try to get audio file path from config (like the main app does)
+    config = get_voice_config(voice_library_path, voice_name)
+    if config.get('audio_file'):
+        config_audio_path = os.path.join(profile_dir, config['audio_file'])
+        if os.path.exists(config_audio_path):
+            audio_file = config_audio_path
+    
+    # If no audio file found in config, try common naming patterns
+    if not audio_file:
+        for ext in ['.wav', '.mp3', '.flac', '.MP3', '.WAV', '.FLAC']:
+            potential_file = os.path.join(profile_dir, f"voice{ext}")
+            if os.path.exists(potential_file):
+                audio_file = potential_file
+                break
+    
+    # If still no file found, look for any audio file in the directory
+    if not audio_file:
+        for file in os.listdir(profile_dir):
+            file_path = os.path.join(profile_dir, file)
+            if os.path.isfile(file_path) and file.lower().endswith(('.wav', '.mp3', '.flac', '.m4a', '.aac')):
+                audio_file = file_path
+                break
     
     # Get voice configuration
     config = get_voice_config(voice_library_path, voice_name)
@@ -186,21 +204,30 @@ def save_voice_profile(
     try:
         # Save audio file
         if audio_file is not None:
-            audio_path = os.path.join(profile_dir, "voice.wav")
+            # Determine file extension from source
             if isinstance(audio_file, str):
                 # File path provided
+                source_ext = os.path.splitext(audio_file)[1]
+                audio_filename = f"reference{source_ext}"
+                audio_path = os.path.join(profile_dir, audio_filename)
                 shutil.copy2(audio_file, audio_path)
             elif hasattr(audio_file, 'name'):
                 # Gradio file object
+                source_ext = os.path.splitext(audio_file.name)[1]
+                audio_filename = f"reference{source_ext}"
+                audio_path = os.path.join(profile_dir, audio_filename)
                 shutil.copy2(audio_file.name, audio_path)
             else:
                 return "❌ Invalid audio file format"
+        else:
+            audio_filename = None
         
         # Save configuration
         config = {
             'voice_name': safe_voice_name,
             'display_name': display_name or safe_voice_name,
             'description': description or '',
+            'audio_file': audio_filename,  # Store the audio file path
             'exaggeration': float(exaggeration),
             'cfg_weight': float(cfg_weight),
             'temperature': float(temperature)
@@ -330,3 +357,50 @@ def create_assignment_interface_with_dropdowns(
         }
         for char in characters[:6]  # Limit to 6 characters
     ] 
+
+
+def get_voice_info_html(voice_name: str, voice_library_path: str) -> str:
+    """Generate HTML display for voice information.
+    
+    Args:
+        voice_name: Name of the voice to display info for
+        voice_library_path: Path to voice library directory
+        
+    Returns:
+        HTML string with voice information
+    """
+    if not voice_name or voice_name == "Manual Input":
+        return "<div class='voice-status'>🎭 Select a voice to see details</div>"
+    
+    try:
+        config = get_voice_config(voice_library_path, voice_name)
+        audio_file, _ = load_voice_for_tts(voice_library_path, voice_name)
+        
+        # Format the HTML display
+        html_parts = [
+            f"<div class='voice-status'>",
+            f"<h4>🎭 {config.get('display_name', voice_name)}</h4>"
+        ]
+        
+        if config.get('description'):
+            html_parts.append(f"<p><strong>Description:</strong> {config['description']}</p>")
+        
+        html_parts.append(f"<p><strong>Voice Name:</strong> {voice_name}</p>")
+        
+        if audio_file:
+            # Show the actual filename for better debugging
+            audio_filename = os.path.basename(audio_file)
+            html_parts.append(f"<p><strong>Audio File:</strong> ✅ {audio_filename}</p>")
+        else:
+            html_parts.append(f"<p><strong>Audio File:</strong> ❌ Not found</p>")
+        
+        html_parts.append(f"<p><strong>Exaggeration:</strong> {config.get('exaggeration', 1.0):.2f}</p>")
+        html_parts.append(f"<p><strong>CFG Weight:</strong> {config.get('cfg_weight', 1.0):.2f}</p>")
+        html_parts.append(f"<p><strong>Temperature:</strong> {config.get('temperature', 0.7):.2f}</p>")
+        
+        html_parts.append("</div>")
+        
+        return "".join(html_parts)
+        
+    except Exception as e:
+        return f"<div class='voice-status'>❌ Error loading voice info: {str(e)}</div>" 

@@ -27,6 +27,7 @@ if not exist "gradio_tts_app_audiobook.py" (
 
 echo Activating virtual environment...
 call venv\Scripts\activate.bat
+set CUDA_VISIBLE_DEVICES=
 
 echo.
 echo Starting Chatterbox TTS Audiobook Edition (LOCAL ONLY MODE)...

@@ -4,19 +4,17 @@
 
 # Core PyTorch dependencies with CUDA support (CUDA 12.1)
 # For CPU-only installation, remove the +cu121 suffixes and index-url
-torch==2.4.1+cu121
-torchvision==0.19.1+cu121
-torchaudio==2.4.1+cu121
---index-url https://download.pytorch.org/whl/cu121
+torch==2.4.1
+torchaudio==2.4.1
 
 # Core Chatterbox TTS dependencies (from pyproject.toml)
 numpy==1.26.0
 resampy==0.4.3
 librosa==0.10.0
 s3tokenizer
+tokenizers>=0.20,<0.21
 transformers==4.46.3
 diffusers==0.29.0
-resemble-perth==1.0.1
 omegaconf==2.3.0
 conformer==0.3.2
 spacy>=3.4.0

@@ -1,0 +1,22 @@
+{
+  "display_name": "Bog",
+  "description": "",
+  "audio_file": "reference.MP3",
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "temperature": 0.8,
+  "created_date": "1754566567.9883695",
+  "normalization_enabled": true,
+  "target_level_db": -18,
+  "normalization_applied": true,
+  "original_level_info": {
+    "rms_db": -16.829038300622273,
+    "peak_db": -1.410864794664419,
+    "lufs": -37.71704320953895,
+    "duration": 60.21225
+  },
+  "min_p": 0.05,
+  "top_p": 1.0,
+  "repetition_penalty": 1.2,
+  "version": "2.1"
+}
